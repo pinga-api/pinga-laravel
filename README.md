@@ -160,12 +160,10 @@ Smoke contra uma API de verdade, parametrizado por base URL (pulado sem `PINGA_S
 PINGA_SMOKE_BASE_URL=http://localhost:8080 PINGA_SMOKE_PROVISION=1 composer smoke
 ```
 
-### Dependência do SDK (temporária)
+### Dependência do SDK
 
-O `pinga-api/pinga-php` ainda não tem release `v0.1.0` (só `v0.0.0`), então o `composer.json` usa
-`"pinga-api/pinga-php": "dev-main as 0.1.0"` pelo repositório git `https://github.com/pinga-api/pinga-php.git`.
-Depois que o `v0.1.0` do SDK for publicado: troque a constraint por `"^0.1"` e remova o bloco
-`repositories`. O workflow `release` recusa release enquanto a constraint apontar para um branch.
+O pacote depende de `"pinga-api/pinga-php": "^0.1"`, resolvido do Packagist. O workflow `release`
+recusa release se a constraint voltar a apontar para um branch (`dev-*`).
 
 ## Licença
 
