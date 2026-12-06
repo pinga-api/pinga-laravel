@@ -1,0 +1,56 @@
+# Release do pacote pinga-api/pinga-laravel.
+#
+# Dispara só por push de tag `v*.*.*` (sem workflow_dispatch, sem `release: published`). O job
+# confere que o commit da tag está na main e que a tag é igual a `Pinga\Laravel\Version::VERSION`,
+# e então valida o pacote. Ele não publica nada: o Packagist lê as tags direto do GitHub pelo
+# webhook do GitHub App, sem token de longa duração neste repositório.
+#
+# Trusted Publishing por OIDC no Packagist NÃO está configurado: não confirmamos que o Packagist
+# ofereça esse mecanismo. Se vier a existir, entra aqui, com `id-token: write`, depois de verificado.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer:v2
+      - name: Commit da tag está na main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "A tag ${GITHUB_REF_NAME} aponta para ${GITHUB_SHA}, que não está na main." >&2
+            exit 1
+          fi
+      - name: Tag e Version::VERSION concordam
+        run: |
+          version="$(sed -n "s/.*const VERSION = '\(.*\)';.*/\1/p" src/Version.php)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} não corresponde a Pinga\\Laravel\\Version::VERSION (${version})" >&2
+            exit 1
+          fi
+      - run: composer validate --strict
+      - name: Release não pode depender de branch do SDK
+        run: |
+          if grep -q '"pinga-api/pinga-php": "dev-' composer.json; then
+            echo "composer.json ainda aponta pinga-api/pinga-php para um branch; troque por ^0.1 antes do release." >&2
+            exit 1
+          fi
+      - run: composer update --no-interaction --no-progress
+      - run: composer test

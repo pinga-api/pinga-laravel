@@ -1,12 +1,39 @@
 {
     "name": "pinga-api/pinga-laravel",
-    "description": "Integração Laravel oficial do Pinga — API de email transacional (pinga.api.br). Em desenvolvimento.",
+    "description": "Integração Laravel oficial da Pinga — API de email transacional (pinga.api.br): service provider, facade e transporte de email.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://pinga.api.br",
-    "keywords": ["email", "transactional", "api", "pinga", "laravel"],
+    "keywords": ["email", "transactional", "api", "pinga", "laravel", "mail", "transport"],
     "authors": [{ "name": "Pinga", "email": "dev@pinga.api.br" }],
     "support": { "docs": "https://docs.pinga.api.br", "source": "https://github.com/pinga-api/pinga-laravel" },
-    "require": { "php": ">=8.1" },
-    "autoload": { "psr-4": { "Pinga\\Laravel\\": "src/" } }
+    "require": {
+        "php": ">=8.2",
+        "illuminate/mail": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "pinga-api/pinga-php": "dev-main as 0.1.0",
+        "symfony/mailer": "^7.2 || ^8.0",
+        "symfony/mime": "^7.2 || ^8.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "repositories": [
+        { "type": "git", "url": "https://github.com/pinga-api/pinga-php.git" }
+    ],
+    "autoload": { "psr-4": { "Pinga\\Laravel\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Pinga\\Laravel\\Tests\\": "tests/" } },
+    "extra": {
+        "laravel": {
+            "providers": ["Pinga\\Laravel\\PingaServiceProvider"],
+            "aliases": { "Pinga": "Pinga\\Laravel\\Facades\\Pinga" }
+        }
+    },
+    "scripts": {
+        "test": "phpunit --testsuite unit",
+        "smoke": "phpunit --testsuite smoke"
+    },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable"
 }

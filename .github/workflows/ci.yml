@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      # Versões do Laravel com suporte em 2026-12-05 (laravel.com/docs/releases):
+      # 12.x (correções de segurança até fev/2027) e 13.x (correções de bug até o 3º tri/2027).
+      matrix:
+        include:
+          - { laravel: "12", testbench: "10", php: "8.2", deps: "lowest" }
+          - { laravel: "12", testbench: "10", php: "8.2", deps: "highest" }
+          - { laravel: "12", testbench: "10", php: "8.4", deps: "highest" }
+          - { laravel: "13", testbench: "11", php: "8.3", deps: "highest" }
+          - { laravel: "13", testbench: "11", php: "8.4", deps: "highest" }
+          - { laravel: "13", testbench: "11", php: "8.5", deps: "highest" }
+    name: laravel ${{ matrix.laravel }} / php ${{ matrix.php }} (${{ matrix.deps }})
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - name: Dependências
+        run: |
+          composer require --no-update --no-interaction \
+            "illuminate/mail:^${{ matrix.laravel }}.0" "illuminate/support:^${{ matrix.laravel }}.0"
+          composer require --dev --no-update --no-interaction "orchestra/testbench:^${{ matrix.testbench }}.0"
+          if [ "${{ matrix.deps }}" = "lowest" ]; then
+            composer update --prefer-lowest --prefer-stable --no-interaction --no-progress
+          else
+            composer update --no-interaction --no-progress
+          fi
+      - run: composer test
+      # Smoke sem PINGA_SMOKE_BASE_URL: só garante que a suíte carrega (é pulada).
+      - run: composer smoke
