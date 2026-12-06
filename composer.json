@@ -11,7 +11,7 @@
         "php": ">=8.2",
         "illuminate/mail": "^12.0 || ^13.0",
         "illuminate/support": "^12.0 || ^13.0",
-        "pinga-api/pinga-php": "dev-lucasratske/sen-814-sdk-php as 0.1.0",
+        "pinga-api/pinga-php": "dev-main as 0.1.0",
         "symfony/mailer": "^7.2 || ^8.0",
         "symfony/mime": "^7.2 || ^8.0"
     },
@@ -20,7 +20,7 @@
         "phpunit/phpunit": "^11.5 || ^12.0"
     },
     "repositories": [
-        { "type": "vcs", "url": "https://github.com/pinga-api/pinga-php" }
+        { "type": "git", "url": "https://github.com/pinga-api/pinga-php.git" }
     ],
     "autoload": { "psr-4": { "Pinga\\Laravel\\": "src/" } },
     "autoload-dev": { "psr-4": { "Pinga\\Laravel\\Tests\\": "tests/" } },

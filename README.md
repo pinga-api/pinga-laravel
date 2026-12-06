@@ -41,6 +41,14 @@ php artisan vendor:publish --tag=pinga-config
 | `PINGA_TIMEOUT` | `30` | Segundos por tentativa |
 | `PINGA_MAX_RETRIES` | `2` | Retentativas automáticas (429, 5xx, erro de rede) |
 
+Validação no primeiro uso: a chave precisa ser texto ASCII visível (sem espaço nem quebra de linha) e
+`PINGA_BASE_URL` precisa ser `https://` (`http://` só em `localhost`, `127.0.0.1` ou `[::1]`), sem
+credenciais, query ou fragmento. A mensagem de erro nunca mostra a chave.
+
+> **`php artisan config:cache`** grava os valores do config, inclusive `PINGA_API_KEY`, em texto
+> puro em `bootstrap/cache/config.php`. Trate esse arquivo como segredo: fora do controle de versão,
+> fora de artefatos públicos e com permissão restrita no servidor.
+
 ## Primeiro envio
 
 ```php
@@ -154,10 +162,10 @@ PINGA_SMOKE_BASE_URL=http://localhost:8080 PINGA_SMOKE_PROVISION=1 composer smok
 
 ### Dependência do SDK (temporária)
 
-Enquanto `pinga-api/pinga-php` não está no Packagist, o `composer.json` usa o branch
-`dev-lucasratske/sen-814-sdk-php as 0.1.0` pelo repositório VCS do GitHub. Depois da publicação do
-SDK: troque a constraint por `"pinga-api/pinga-php": "^0.1"` e remova o bloco `repositories`. O
-workflow `release` recusa release enquanto a constraint apontar para um branch.
+O `pinga-api/pinga-php` ainda não tem release `v0.1.0` (só `v0.0.0`), então o `composer.json` usa
+`"pinga-api/pinga-php": "dev-main as 0.1.0"` pelo repositório git `https://github.com/pinga-api/pinga-php.git`.
+Depois que o `v0.1.0` do SDK for publicado: troque a constraint por `"^0.1"` e remova o bloco
+`repositories`. O workflow `release` recusa release enquanto a constraint apontar para um branch.
 
 ## Licença
 

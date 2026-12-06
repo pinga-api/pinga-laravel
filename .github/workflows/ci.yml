@@ -11,6 +11,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       # Versões do Laravel com suporte em 2026-12-05 (laravel.com/docs/releases):
@@ -25,8 +27,10 @@ jobs:
           - { laravel: "13", testbench: "11", php: "8.5", deps: "highest" }
     name: laravel ${{ matrix.laravel }} / php ${{ matrix.php }} (${{ matrix.deps }})
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none

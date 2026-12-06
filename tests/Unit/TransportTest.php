@@ -161,4 +161,24 @@ final class TransportTest extends TestCase
         }
         self::assertCount(1, $this->history, '422 não é retentado');
     }
+
+    public function test_transport_exception_nunca_leva_a_api_key(): void
+    {
+        // A API ecoando a chave no detail é o pior caso; erro de rede também passa por aqui.
+        $this->fakeApi(
+            new Response(401, ['Content-Type' => 'application/problem+json'], json_encode(['type' => 'about:blank', 'title' => 'Unauthorized', 'detail' => 'chave recusada'])),
+        );
+
+        try {
+            Mail::to('ana@cliente.test')->send(new ReciboMail());
+            self::fail('esperava TransportException');
+        } catch (TransportException $e) {
+            for ($t = $e; $t !== null; $t = $t->getPrevious()) {
+                self::assertStringNotContainsString(self::API_KEY, $t->getMessage());
+                if ($t instanceof TransportException) {
+                    self::assertStringNotContainsString(self::API_KEY, $t->getDebug());
+                }
+            }
+        }
+    }
 }
