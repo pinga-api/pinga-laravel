@@ -1,0 +1,37 @@
+# Release do pacote pinga-api/pinga-laravel.
+#
+# O Packagist lê as tags direto do GitHub: publicar uma versão é publicar um release (tag
+# `v<versão>`), e o pacote é atualizado pelo webhook do GitHub App do Packagist, sem token de longa
+# duração neste repositório. Este workflow só valida o release (composer.json, testes e gate do
+# contrato); ele não publica nada.
+#
+# Trusted Publishing por OIDC no Packagist NÃO está configurado: não confirmamos que o Packagist
+# ofereça esse mecanismo. Se vier a existir, entra aqui, com `id-token: write`, depois de verificado.
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - name: Release não pode depender de branch de desenvolvimento do SDK
+        run: |
+          if grep -q '"pinga-api/pinga-php": "dev-' composer.json; then
+            echo "composer.json ainda aponta pinga-api/pinga-php para um branch; troque por ^0.1 antes do release." >&2
+            exit 1
+          fi
+      - run: composer update --no-interaction --no-progress
+      - run: composer test

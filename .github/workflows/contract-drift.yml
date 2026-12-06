@@ -1,0 +1,28 @@
+# Roda o gate transporte × contrato contra o contrato **publicado**, não contra a cópia que vem com
+# o SDK. Falha quando `POST /v1/emails` perde um campo que o transporte manda.
+# Nota de 2026-12-05: até o docs_site publicar o contrato em https://docs.pinga.api.br/openapi-public.json (SEN-821/823),
+# este workflow falha por não achar a URL: é esperado.
+name: contract-drift
+
+on:
+  schedule:
+    - cron: "0 9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: composer:v2
+      - run: composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit --filter ContractTest
+        env:
+          PINGA_CONTRACT: https://docs.pinga.api.br/openapi-public.json
