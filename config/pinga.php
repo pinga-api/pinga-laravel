@@ -18,4 +18,14 @@ return [
     */
     'timeout' => (float) env('PINGA_TIMEOUT', 30),
     'max_retries' => (int) env('PINGA_MAX_RETRIES', 2),
+
+    /*
+    | Regra de validação DeliverableEmail. Quando a API não responde (rede, timeout, erro), a
+    | regra deixa passar e registra um warning; com fail_on_error = true, ela falha. O timeout
+    | vale só para essa chamada: é um formulário esperando, não um envio.
+    */
+    'deliverable_email' => [
+        'fail_on_error' => (bool) env('PINGA_DELIVERABLE_EMAIL_FAIL_ON_ERROR', false),
+        'timeout' => (float) env('PINGA_DELIVERABLE_EMAIL_TIMEOUT', 5),
+    ],
 ];

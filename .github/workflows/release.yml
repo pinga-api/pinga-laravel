@@ -49,7 +49,7 @@ jobs:
       - name: Release não pode depender de branch do SDK
         run: |
           if grep -q '"pinga-api/pinga-php": "dev-' composer.json; then
-            echo "composer.json ainda aponta pinga-api/pinga-php para um branch; troque por ^0.1 antes do release." >&2
+            echo "composer.json ainda aponta pinga-api/pinga-php para um branch; troque por uma versão publicada (ex.: ^0.2) antes do release." >&2
             exit 1
           fi
       - run: composer update --no-interaction --no-progress

@@ -3,6 +3,7 @@
 Integração Laravel oficial da [Pinga](https://pinga.api.br), API de email transacional:
 
 - **Transporte de email** (`MAIL_MAILER=pinga`): seus Mailables e `Mail::send` continuam iguais, só a entrega passa pela Pinga.
+- **Regra de validação `DeliverableEmail`**: recusa no cadastro o endereço que não recebe email.
 - **Facade `Pinga`** e injeção do cliente do SDK [`pinga-api/pinga-php`](https://github.com/pinga-api/pinga-php).
 - Service provider com auto-discovery e config publicável.
 
@@ -40,6 +41,8 @@ php artisan vendor:publish --tag=pinga-config
 | `PINGA_BASE_URL` | `https://api.pinga.api.br` | Só para stack local ou de testes |
 | `PINGA_TIMEOUT` | `30` | Segundos por tentativa |
 | `PINGA_MAX_RETRIES` | `2` | Retentativas automáticas (429, 5xx, erro de rede) |
+| `PINGA_DELIVERABLE_EMAIL_FAIL_ON_ERROR` | `false` | Regra `DeliverableEmail` falha quando a API não responde |
+| `PINGA_DELIVERABLE_EMAIL_TIMEOUT` | `5` | Segundos da chamada de validação da regra |
 
 Validação no primeiro uso: a chave precisa ser texto ASCII visível (sem espaço nem quebra de linha) e
 `PINGA_BASE_URL` precisa ser `https://` (`http://` só em `localhost`, `127.0.0.1` ou `[::1]`), sem
@@ -122,6 +125,40 @@ Laravel. A causa original fica em `getPrevious()`: um `Pinga\Exception\PingaExce
 (campo estável para lógica), `status`, `traceId`, `errors` e `variableErrors`. A API key nunca aparece
 em mensagem de erro, log ou `dump()`.
 
+## Validar e-mail no cadastro
+
+A regra `DeliverableEmail` consulta `POST /v1/emails/validate`, com as mesmas regras que o envio
+aplica (sintaxe, erro de digitação provável no domínio, domínio sem MX), sem enviar nem gravar nada:
+
+```php
+use Pinga\Laravel\Rules\DeliverableEmail;
+
+$request->validate([
+    'email' => ['required', 'email', new DeliverableEmail],
+]);
+```
+
+| Resposta da API | Regra |
+|---|---|
+| `deliverable` | passa |
+| `undeliverable` | falha; com sugestão, a mensagem diz "Você quis dizer ana@gmail.com?" |
+| `unknown` (a Pinga não conseguiu confirmar) | passa, como o envio também faria |
+| valor vazio ou que não é texto | passa sem chamar a API: deixe com `required` e `email` |
+| erro da API (rede, timeout, 4xx/5xx) | passa e registra um `warning` no log, só com o domínio do endereço |
+
+Para falhar quando a API não responde, use `(new DeliverableEmail)->failOnError()` ou
+`PINGA_DELIVERABLE_EMAIL_FAIL_ON_ERROR=true`. A chamada tem timeout próprio,
+`PINGA_DELIVERABLE_EMAIL_TIMEOUT` (padrão 5 segundos), e não é retentada.
+
+As mensagens vêm em pt_BR e en (`pinga::validation.*`). Para mudar o texto:
+
+```bash
+php artisan vendor:publish --tag=pinga-lang
+```
+
+O resultado completo, sem a regra, sai da facade: `Pinga::emails()->validate('ana@gmial.com')`
+devolve um `Pinga\EmailValidation` com `result`, `reason` e `suggestion`.
+
 ## Facade e o SDK completo
 
 ```php
@@ -162,7 +199,7 @@ PINGA_SMOKE_BASE_URL=http://localhost:8080 PINGA_SMOKE_PROVISION=1 composer smok
 
 ### Dependência do SDK
 
-O pacote depende de `"pinga-api/pinga-php": "^0.1"`, resolvido do Packagist. O workflow `release`
+O pacote depende de `"pinga-api/pinga-php": "^0.2"` (a versão com `emails->validate()`), resolvido do Packagist. O workflow `release`
 recusa release se a constraint voltar a apontar para um branch (`dev-*`).
 
 ## Licença

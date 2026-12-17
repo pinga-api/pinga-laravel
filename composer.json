@@ -11,7 +11,7 @@
         "php": ">=8.2",
         "illuminate/mail": "^12.0 || ^13.0",
         "illuminate/support": "^12.0 || ^13.0",
-        "pinga-api/pinga-php": "^0.1",
+        "pinga-api/pinga-php": "^0.2",
         "symfony/mailer": "^7.2 || ^8.0",
         "symfony/mime": "^7.2 || ^8.0"
     },
