@@ -39,8 +39,12 @@ final class PingaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Mensagens da regra DeliverableEmail: `pinga::validation.*`, em pt_BR e en.
+        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'pinga');
+
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__ . '/../config/pinga.php' => $this->app->configPath('pinga.php')], 'pinga-config');
+            $this->publishes([__DIR__ . '/../lang' => $this->app->langPath('vendor/pinga')], 'pinga-lang');
         }
 
         $this->callAfterResolving('mail.manager', function (MailManager $manager): void {

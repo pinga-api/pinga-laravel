@@ -39,8 +39,8 @@ abstract class TestCase extends Orchestra
         $app['config']->set('view.paths', [__DIR__ . '/Fixtures/views']);
     }
 
-    /** Troca o HTTP do SDK por respostas enfileiradas, guardando as requisições. */
-    protected function fakeApi(Response ...$responses): void
+    /** Troca o HTTP do SDK por respostas (ou erros de rede) enfileiradas, guardando as requisições. */
+    protected function fakeApi(Response|\Throwable ...$responses): void
     {
         $this->history = [];
         $this->mock = new MockHandler($responses);
